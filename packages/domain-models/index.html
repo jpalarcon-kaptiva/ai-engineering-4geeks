@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TrackFlow | Laboratorio de datos</title>
+  <link rel="stylesheet" href="./dist/ui.css">
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <header class="border-b border-slate-800 bg-slate-950 text-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5">
+      <div class="flex items-center gap-3"><span aria-hidden="true" class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500 text-xl font-bold text-slate-950">T</span><div class="text-xl font-semibold tracking-tight">TrackFlow <span class="font-normal text-slate-400">/ Tech</span></div></div>
+      <span class="rounded-full border border-slate-600 px-3 py-1 text-xs text-slate-200">Laboratorio · Datos sintéticos</span>
+    </div>
+  </header>
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">Operaciones logísticas</h1>
+      <p class="mt-2 text-sm text-slate-600">Consulta envíos de ejemplo, compara colecciones y genera reportes del Hito 2.</p>
+    </div>
+    <section aria-label="Indicadores del conjunto de prueba" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="panel"><p class="text-sm text-slate-600">Envíos</p><p id="kpi-total" class="mt-2 text-3xl font-bold tabular-nums">—</p></div>
+      <div class="panel"><p class="text-sm text-slate-600">Entregados</p><p id="kpi-delivered" class="mt-2 text-3xl font-bold tabular-nums">—</p></div>
+      <div class="panel"><p class="text-sm text-slate-600">Con incidencia</p><p id="kpi-incidents" class="mt-2 text-3xl font-bold tabular-nums">—</p></div>
+      <div class="panel"><p class="text-sm text-slate-600">Satisfacción media</p><p id="kpi-csat" class="mt-2 text-3xl font-bold tabular-nums">—</p></div>
+    </section>
+    <section class="panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold">Colección de envíos</h2>
+        <button id="validate" type="button" class="secondary">Validar datos</button>
+      </div>
+      <form id="filter-form" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="text-sm font-medium">Mercado<select class="control" id="country"><option value="">Todos</option><option value="US">Estados Unidos</option><option value="ES">España</option></select></label>
+        <label class="text-sm font-medium">Estado<select class="control" id="status"><option value="">Todos</option><option value="pending">Pendiente</option><option value="in_transit">En tránsito</option><option value="delivered">Entregado</option><option value="exception">Incidencia</option></select></label>
+        <label class="text-sm font-medium">Peso mínimo (kg)<input class="control" id="min" type="number" min="0" step="any" placeholder="Sin mínimo"></label>
+        <label class="text-sm font-medium">Peso máximo (kg)<input class="control" id="max" type="number" min="0" step="any" placeholder="Sin máximo"></label>
+        <label class="text-sm font-medium">Ordenar por<select class="control" id="sort"><option value="id">Identificador</option><option value="weightKg">Peso</option><option value="status">Estado</option><option value="estimatedDeliveryAt">Fecha prevista</option></select></label>
+        <label class="text-sm font-medium">Dirección<select class="control" id="direction"><option value="asc">Ascendente</option><option value="desc">Descendente</option></select></label>
+        <div class="flex flex-wrap items-end gap-2 sm:col-span-2"><button class="action" type="submit">Filtrar y ordenar</button><button type="button" id="reset" class="secondary">Restablecer</button></div>
+      </form>
+      <p class="text-sm text-slate-600" id="operation-message" role="status" aria-live="polite">Cargando registros…</p>
+      <div class="overflow-x-auto rounded-lg border border-slate-200">
+        <table class="w-full text-left">
+          <thead class="bg-slate-100 text-xs font-semibold text-slate-700"><tr><th scope="col" class="px-4 py-3">Envío</th><th scope="col" class="px-4 py-3">Mercado</th><th scope="col" class="px-4 py-3">Transportista</th><th scope="col" class="px-4 py-3">Estado</th><th scope="col" class="px-4 py-3">Peso (kg)</th><th scope="col" class="px-4 py-3">Coste</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="grid gap-5 lg:grid-cols-2">
+      <section class="panel space-y-4">
+        <h2 class="text-lg font-semibold">Búsqueda de envíos</h2>
+        <form id="search-form" class="space-y-3">
+          <label class="block text-sm font-medium">Identificador o seguimiento<input required id="query" class="control" placeholder="SHP-001 o DEMO-001"></label>
+          <label class="block text-sm font-medium">Algoritmo<select id="algorithm" class="control"><option value="linear">Lineal · colección original</option><option value="binary">Binario · orden previo por ID</option></select></label>
+          <p id="search-help" class="text-xs text-slate-500">La búsqueda binaria acepta únicamente el identificador del envío.</p>
+          <button type="submit" class="action">Buscar</button>
+        </form>
+        <p id="search-result" aria-live="polite" class="rounded-lg bg-slate-100 p-4 text-sm text-slate-700">Introduce un identificador para consultar los ejemplos.</p>
+      </section>
+      <section class="panel space-y-4">
+        <h2 class="text-lg font-semibold">Reportes operativos</h2>
+        <form id="report-form" class="flex flex-wrap items-end gap-3">
+          <label class="text-sm font-medium">Umbral de stock bajo<input id="threshold" class="control" type="number" min="0" step="1" value="10" required></label>
+          <button type="submit" class="action">Generar reporte</button>
+        </form>
+        <p class="text-xs text-slate-500">Se analiza el conjunto completo. Los importes se separan por moneda.</p>
+        <div id="report-output" aria-live="polite" class="space-y-3 text-sm"></div>
+      </section>
+    </div>
+    <footer class="border-t border-slate-200 pt-4 text-xs text-slate-500">Hito 2 · 4Geeks Academy · Prototipo académico sin conexión a sistemas reales.</footer>
+  </main>
+  <script type="module" src="./dist/demo.js"></script>
+</body>
+</html>

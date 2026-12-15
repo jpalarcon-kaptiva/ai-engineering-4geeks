@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer components {
+  .control { @apply mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-200; }
+  .action { @apply rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus:ring-2 focus:ring-teal-400; }
+  .secondary { @apply rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-teal-400; }
+  .panel { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .table-row { @apply border-b border-slate-100 last:border-b-0; }
+  .table-cell { @apply px-4 py-3 text-sm whitespace-nowrap; }
+}
